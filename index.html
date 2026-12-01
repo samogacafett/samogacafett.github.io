@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2f4a3a">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Samoga">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>Samoga Café del Bosque</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icono-192.png">
+<link rel="apple-touch-icon" href="icono-180.png">
+<style>
+  html,body{margin:0;height:100%;background:#0d1420;color:#fff;font:16px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  #espera{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:24px 16px max(28px,env(safe-area-inset-bottom));box-sizing:border-box;text-align:center;overflow:hidden}
+  #espera .fondo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center top}
+  @media (min-aspect-ratio: 3/4){ #espera .fondo{object-fit:contain} #espera::before{content:"";position:absolute;inset:-40px;background:url(portada.webp) center/cover;filter:blur(30px) brightness(.45)} }
+  #espera .caja{position:relative;display:flex;flex-direction:column;align-items:center;gap:10px;background:rgba(13,20,32,.72);border-radius:14px;padding:12px 20px;max-width:340px}
+  #espera p{margin:0}
+  #espera button{font:inherit;font-weight:600;background:#2f4a3a;color:#fff;border:0;border-radius:10px;padding:12px 22px}
+  .gira{width:26px;height:26px;border:3px solid rgba(255,255,255,.3);border-top-color:#e9c46a;border-radius:50%;animation:g 1s linear infinite}
+  @keyframes g{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<div id="espera"><img class="fondo" src="portada.webp" alt="Samoga Café del Bosque S.A.S."><div class="caja"><div class="gira" id="gira"></div><p id="aviso">Abriendo la app…</p></div></div>
+<script>
+'use strict';
+(function(){
+  // Puerta de la app de Samoga Café del Bosque S.A.S.: trae la app desde n8n y la abre aquí, para que se pueda instalar y reciba avisos.
+  if (window.top !== window.self) { try { window.top.location = window.self.location.href; } catch(e) { document.body.textContent = ''; } return; }
+  var N8N = 'https://n8n-production-cd37.up.railway.app/webhook/samoga-tt';
+  var CSP = "default-src 'none'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://server.arcgisonline.com https://tile.openstreetmap.org https://cdnjs.cloudflare.com; connect-src 'self' https://n8n-production-cd37.up.railway.app; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'";
+  var CACHE = 'samoga-app';
+  if ('serviceWorker' in navigator) { navigator.serviceWorker.register('sw.js').catch(function(){}); }
+  function preparar(h){
+    h = h.split("const API = '/webhook/samoga-tt/api'").join("const API = '" + N8N + "/api'");
+    h = h.split("const API_IA = '/webhook/samoga-tt/ia'").join("const API_IA = '" + N8N + "/ia'");
+    var extra = '<meta http-equiv="Content-Security-Policy" content="' + CSP + '">' +
+      '<meta name="referrer" content="no-referrer"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" sizes="192x192" href="icono-192.png"><link rel="apple-touch-icon" href="icono-180.png">' +
+      '<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Samoga">';
+    h = h.replace(/<head>/i, '<head>' + extra).replace(/<title>[^<]*<\/title>/i, '<title>Samoga Café del Bosque</title>');
+    return h;
+  }
+  function abrir(h){ document.open(); document.write(preparar(h)); document.close(); }
+  function guardar(h){ try { if (window.caches) caches.open(CACHE).then(function(c){ return c.put('ultima-app', new Response(h, { headers:{ 'content-type':'text/html; charset=utf-8' } })); }).catch(function(){}); } catch(e) {} }
+  function sinConexion(){
+    document.getElementById('gira').style.display = 'none';
+    var p = document.getElementById('aviso'); p.textContent = 'No hay conexión con el servidor. Revise el internet e intente de nuevo.';
+    var b = document.createElement('button'); b.type = 'button'; b.textContent = 'Intentar de nuevo'; b.onclick = function(){ location.reload(); }; p.after(b);
+  }
+  function deCache(){
+    if (!window.caches) return Promise.resolve(null);
+    return caches.open(CACHE).then(function(c){ return c.match('ultima-app'); }).then(function(r){ return r ? r.text() : null; }).catch(function(){ return null; });
+  }
+  var ctrl = window.AbortController ? new AbortController() : null, t = setTimeout(function(){ if (ctrl) ctrl.abort(); }, 25000);
+  fetch(N8N + '?t=' + Date.now(), { cache:'no-store', credentials:'omit', signal: ctrl ? ctrl.signal : undefined })
+    .then(function(r){ clearTimeout(t); if (!r.ok) throw new Error('http ' + r.status); return r.text(); })
+    .then(function(h){ if (h.indexOf("const API = '/webhook/samoga-tt/api'") < 0) throw new Error('formato'); guardar(h); abrir(h); })
+    .catch(function(){ clearTimeout(t); deCache().then(function(h){ if (h) abrir(h); else sinConexion(); }); });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,19 @@
+{
+  "name": "Samoga Café del Bosque",
+  "short_name": "Samoga",
+  "description": "App de Samoga Café del Bosque S.A.S. · uso exclusivo del personal autorizado",
+  "lang": "es-CO",
+  "dir": "ltr",
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0d1420",
+  "theme_color": "#2f4a3a",
+  "icons": [
+    { "src": "icono-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icono-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icono-mascara-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
