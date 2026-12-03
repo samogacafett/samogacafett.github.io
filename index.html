@@ -34,7 +34,7 @@
   // Puerta de la app de Samoga Café del Bosque S.A.S.: trae la app desde n8n y la abre aquí, para que se pueda instalar y reciba avisos.
   if (window.top !== window.self) { try { window.top.location = window.self.location.href; } catch(e) { document.body.textContent = ''; } return; }
   var N8N = 'https://n8n-production-cd37.up.railway.app/webhook/samoga-tt';
-  var CSP = "default-src 'none'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://server.arcgisonline.com https://tile.openstreetmap.org https://cdnjs.cloudflare.com; connect-src 'self' https://n8n-production-cd37.up.railway.app; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'";
+  var CSP = "default-src 'none'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://tile.googleapis.com https://server.arcgisonline.com https://tile.openstreetmap.org https://cdnjs.cloudflare.com; connect-src 'self' https://n8n-production-cd37.up.railway.app https://tile.googleapis.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'";
   var CACHE = 'samoga-app';
   if ('serviceWorker' in navigator) { navigator.serviceWorker.register('sw.js').catch(function(){}); }
   function preparar(h){
